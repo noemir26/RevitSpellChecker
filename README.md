@@ -1,17 +1,21 @@
 # Revit Sheet Spell Checker
 
-A Revit 2024 add-in for performing spell checking across drawing sheets, annotations, and views. The tool provides flexible sheet selection, acronym management, persistent user dictionaries, and navigation directly to misspelled items.
+A Revit 2024 add-in for performing spell checking across drawing sheets, annotations, and views. The tool provides flexible sheet selection, sheet set support, custom dictionary management, and navigation directly to misspelled items.
 
-> **Current Status:** Phase 2 Complete
+> **Current Status:** Phase 3 Complete
 >
 > ✅ Ribbon Integration  
-> ✅ Sheet Selection UI  
+> ✅ Sheet Selection Window  
 > ✅ All Sheets Selection  
-> ✅ Manual Sheet Selection  
-> ⏳ Sheet Set Selection  
-> ⏳ Spell Checking Engine  
-> ⏳ Acronym Dictionary Management  
-> ⏳ Results Navigation
+> ✅ Manual Sheet Selection (Checkbox-Based)  
+> ✅ Sheet Set Selection  
+> ✅ Sheet Search / Filter  
+> ✅ Select All / Select None  
+> ✅ User Dictionary Service Framework  
+> ⏳ Hunspell Spell Checking Engine  
+> ⏳ Acronym Management Window  
+> ⏳ Results Grid  
+> ⏳ Click-to-Locate Navigation
 
 ---
 
@@ -35,19 +39,98 @@ Sheet Spell Check
 
 button.
 
+---
+
 ### Sheet Selection Window
 
 Allows users to select sheets for processing.
 
-Current options:
+Available options:
 
 ```text
 ● All Sheets
+
+● Sheet Set
 
 ● Manual Selection
 ```
 
 Displays all non-placeholder sheets in the active Revit document.
+
+---
+
+### Sheet Set Support
+
+Users can select from existing Revit sheet sets.
+
+Example:
+
+```text
+Sheet Set
+
+[IFC Issue Set ▼]
+```
+
+Uses Revit's built-in:
+
+```csharp
+ViewSheetSet
+```
+
+objects.
+
+---
+
+### Manual Sheet Selection
+
+Users can manually select sheets using checkboxes.
+
+Example:
+
+```text
+☑ S101 Structural General Arrangement
+☑ S102 Footings Plan
+☐ S201 Steel Framing Plan
+☑ S301 Connections
+```
+
+---
+
+### Sheet Search / Filter
+
+Filter sheets by:
+
+- Sheet Number
+- Sheet Name
+
+Example:
+
+```text
+Search: S10
+```
+
+Results:
+
+```text
+S101 Structural General Arrangement
+S102 Footings Plan
+S103 Steel Layout
+```
+
+---
+
+### Bulk Selection Tools
+
+The interface includes:
+
+```text
+Select All
+Select None
+```
+
+for faster manual selection.
+
+---
 
 ### Revit 2024 Integration
 
@@ -60,21 +143,93 @@ Revit API 2024
 
 ---
 
-# Planned Features
+### User Dictionary Service Framework
 
-## Sheet Selection Methods
+The dictionary service has been implemented to support future custom terminology management.
+
+Future examples:
 
 ```text
-All Sheets
-
-Sheet Sets
-
-Manual Selection
+MEP
+RHS
+SHS
+LVL
+FFL
+RL
+CHS
+UB
+UC
 ```
 
-## Spell Checking
+These entries will be excluded from spell-check results once added to the dictionary.
 
-Scan:
+---
+
+# Planned Features
+
+## Spell Checking Engine
+
+Australian English spell checking using Hunspell.
+
+Dictionary files:
+
+```text
+en_AU.aff
+en_AU.dic
+```
+
+---
+
+## Acronym Management Window
+
+Before reporting spelling issues, users will be able to identify valid acronyms and add them to a persistent dictionary.
+
+Example:
+
+```text
+Unknown Words Found
+
+☑ MEP
+☑ SHS
+☐ Bracng
+☐ Conncetion
+```
+
+Selected entries will be added to the user dictionary.
+
+---
+
+## Persistent Dictionary
+
+Stores user-defined words in:
+
+```text
+%APPDATA%\RevitSpellChecker\
+```
+
+Example:
+
+```json
+[
+  "MEP",
+  "RHS",
+  "SHS",
+  "LVL",
+  "FFL"
+]
+```
+
+Dictionary persists between:
+
+- Revit sessions
+- Project changes
+- Computer restarts
+
+---
+
+## Text Extraction
+
+The spell checker will eventually scan:
 
 ```text
 Text Notes
@@ -90,80 +245,70 @@ Tags
 Callouts
 
 Section References
+
+Keynotes
+
+Dimension Prefix Text
+
+Dimension Suffix Text
 ```
 
-## Acronym Manager
+---
 
-Before reporting spelling issues:
+## Results Grid
 
-```text
-MEP
-SHS
-RHS
-LVL
-FFL
-RL
-```
-
-Users can add recognised acronyms to a persistent dictionary.
-
-## Persistent Dictionary
-
-Stores user-defined words in:
+Will display:
 
 ```text
-%APPDATA%\RevitSpellChecker\
+Misspelled Word
+
+Suggested Correction
+
+Sheet Number
+
+Sheet Name
+
+View Name
+
+Context
 ```
 
 Example:
 
-```json
-[
-  "MEP",
-  "SHS",
-  "RHS",
-  "LVL"
-]
-```
-
-Dictionary persists between:
-
-- Revit sessions
-- Model changes
-- Windows restarts
-
-## Results Window
-
-Provides:
-
 ```text
-Misspelled Word
-Suggestion
-Sheet Number
-Sheet Name
-View Name
-Context
+Bracng
+
+Bracing
+
+S101
+
+Structural General Arrangement
+
+Level 01
 ```
 
-## Click-To-Locate
+---
 
-Double-clicking a result:
+## Click-to-Locate
 
-```text
-Bracng → S101 → General Arrangement
-```
-
-will:
+Double-clicking a result will:
 
 - Open the corresponding view
-- Zoom to the offending element
+- Zoom to the source element
 - Highlight the annotation
+- Focus the view around the misspelled item
+
+Example:
+
+```text
+Bracng → S101 → Structural General Arrangement
+```
 
 ---
 
 # Project Structure
 
-Development solution structure:
+Current Phase 3 solution structure:
 
 ```text
 RevitSpellChecker
@@ -177,10 +322,13 @@ RevitSpellChecker
 │   └── SpellCheckCommand.cs
 │
 ├── Services
-│   └── SheetCollectorService.cs
+│   ├── SheetCollectorService.cs
+│   ├── SheetSetService.cs
+│   └── DictionaryService.cs
 │
 ├── Models
-│   └── SheetSelectionModel.cs
+│   ├── SheetSelectionModel.cs
+│   └── SheetSetModel.cs
 │
 ├── UI
 │   ├── SheetSelectionWindow.xaml
@@ -209,7 +357,9 @@ C:\ProgramData\Autodesk\Revit\Addins\2024\
     └── RevitSpellChecker.dll
 ```
 
-Future versions:
+---
+
+# Future Deployment Structure
 
 ```text
 C:\ProgramData\Autodesk\Revit\Addins\2024\
@@ -228,20 +378,48 @@ C:\ProgramData\Autodesk\Revit\Addins\2024\
     │
     └── Dependencies\
         ├── Newtonsoft.Json.dll
-        └── Hunspell.dll
+        └── WeCantSpell.Hunspell.dll
+```
+
+---
+
+# User Dictionary Location
+
+Custom dictionary entries are planned to be stored in:
+
+```text
+%APPDATA%\RevitSpellChecker\
+```
+
+Example:
+
+```text
+C:\Users\<Username>\AppData\Roaming\RevitSpellChecker\
+```
+
+Contents:
+
+```text
+UserDictionary.json
+```
+
+Example:
+
+```json
+[
+  "MEP",
+  "RHS",
+  "SHS",
+  "LVL",
+  "FFL"
+]
 ```
 
 ---
 
 # Installation
 
-## 1. Clone Repository
-
-```bash
-git clone https://github.com/yourusername/RevitSpellChecker.git
-```
-
-## 2. Open Solution
+## 1. Open the Solution
 
 Open:
 
@@ -251,7 +429,9 @@ RevitSpellChecker.sln
 
 using Visual Studio 2022.
 
-## 3. Build Solution
+---
+
+## 2. Build the Solution
 
 ```text
 Build
@@ -270,7 +450,9 @@ or
 bin\Release\RevitSpellChecker.dll
 ```
 
-## 4. Copy DLL
+---
+
+## 3. Copy the DLL
 
 Copy:
 
@@ -284,7 +466,9 @@ to:
 C:\ProgramData\Autodesk\Revit\Addins\2024\RevitSpellChecker\
 ```
 
-## 5. Create Add-In Manifest
+---
+
+## 4. Create the Add-In Manifest
 
 Create:
 
@@ -327,7 +511,9 @@ Contents:
 </RevitAddIns>
 ```
 
-## 6. Launch Revit
+---
+
+## 5. Launch Revit
 
 Open Revit 2024.
 
@@ -345,7 +531,7 @@ Click:
 Sheet Spell Check
 ```
 
-to launch the sheet selection window.
+to launch the Sheet Selection Window.
 
 ---
 
@@ -355,9 +541,13 @@ to launch the sheet selection window.
 
 ```text
 Revit 2024
+
 Visual Studio 2022
+
 .NET Framework 4.8
 ```
+
+---
 
 ## Revit References
 
@@ -371,6 +561,7 @@ Required DLLs:
 
 ```text
 RevitAPI.dll
+
 RevitAPIUI.dll
 ```
 
@@ -382,15 +573,36 @@ Copy Local = False
 
 for both references.
 
+---
+
 ## WPF References
 
 Required assemblies:
 
 ```text
 PresentationCore
+
 PresentationFramework
+
 WindowsBase
+
 System.Xaml
+```
+
+---
+
+## NuGet Packages
+
+Current:
+
+```text
+Newtonsoft.Json
+```
+
+Planned:
+
+```text
+WeCantSpell.Hunspell
 ```
 
 ---
@@ -411,16 +623,25 @@ Target:
 .NET Framework 4.8
 ```
 
+---
+
 ## Create Project Folders
 
 ```text
 Ribbon
+
 Commands
+
 Services
+
 Models
+
 UI
+
 Resources
 ```
+
+---
 
 ## Remove Default Class
 
@@ -430,7 +651,7 @@ Delete:
 Class1.cs
 ```
 
-and replace with custom project files.
+and replace it with the project files listed above.
 
 ---
 
@@ -445,10 +666,27 @@ Sheet Spell Check
         ↓
 Sheet Selection Window
         ↓
+
+Choose:
+
+  • All Sheets
+  • Sheet Set
+  • Manual Selection
+
+        ↓
+
+Optional Search
+
+        ↓
+
 Select Sheets
+
         ↓
+
 OK
+
         ↓
+
 Selected Sheet Count Displayed
 ```
 
@@ -456,43 +694,48 @@ Selected Sheet Count Displayed
 
 # Roadmap
 
-## Phase 3
-
-- Sheet Sets
-- Search box
-- Checkbox sheet selection
-- Multi-select improvements
-- Dictionary service
-
 ## Phase 4
 
-- Hunspell integration
-- Australian English dictionary
+- Hunspell Integration
+- Australian English Dictionary
+- Dictionary Loading
+- Dictionary Validation
+- User Dictionary Integration
 
 ## Phase 5
 
-- Annotation extraction
-- Text note scanning
-- Tag scanning
-- View title scanning
+- Text Extraction Engine
+- Text Note Scanning
+- Generic Annotation Scanning
+- Tag Scanning
+- View Title Scanning
+- Sheet Title Scanning
 
 ## Phase 6
 
-- Results grid
-- Navigation service
-- Zoom-to-error
+- Acronym Management Window
+- Ignore List Management
+- Dictionary Editing
 
 ## Phase 7
 
-- Export results
-- Batch correction tools
-- Project-specific dictionaries
+- Results Grid
+- Suggested Corrections
+- Click-to-Locate Navigation
+
+## Phase 8
+
+- Excel Export
+- CSV Export
+- PDF Reports
+- Batch Replace Functionality
+- Project-Specific Dictionaries
 
 ---
 
 # Troubleshooting
 
-## Add-in Does Not Load
+## Add-In Does Not Load
 
 Verify:
 
@@ -506,7 +749,9 @@ contains:
 RevitSpellChecker.addin
 ```
 
-and that the path inside the add-in file points to the correct DLL.
+and that the path inside the manifest points to the correct DLL.
+
+---
 
 ## "Assembly Does Not Exist"
 
@@ -522,12 +767,17 @@ contains:
 RevitSpellChecker.dll
 ```
 
+and that the `.addin` file points to that exact location.
+
+---
+
 ## Revit Namespaces Not Found
 
 Ensure references have been added:
 
 ```text
 RevitAPI.dll
+
 RevitAPIUI.dll
 ```
 
@@ -549,4 +799,4 @@ Adelaide, South Australia
 
 # License
 
-This project is currently under active development and intended for internal Revit QA and documentation review workflows.
+This project is currently under active development and intended for internal Revit QA, documentation review, and drawing quality-control workflows.
