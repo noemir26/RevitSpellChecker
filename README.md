@@ -1,8 +1,8 @@
 # Revit Sheet Spell Checker
 
-A Revit 2024 add-in for performing spell checking across drawing sheets, annotations, and views. The tool provides flexible sheet selection, sheet set support, custom dictionary management, and navigation directly to misspelled items.
+A Revit 2024 add-in for performing spell checking across drawing sheets, annotations, and views. The tool provides flexible sheet selection, Australian English spell checking, acronym management, persistent custom dictionaries, detailed error reporting, and direct navigation to misspelled annotations.
 
-> **Current Status:** Phase 3 Complete
+> **Current Status:** Phase 7 Complete
 >
 > ✅ Ribbon Integration  
 > ✅ Sheet Selection Window  
@@ -11,11 +11,18 @@ A Revit 2024 add-in for performing spell checking across drawing sheets, annotat
 > ✅ Sheet Set Selection  
 > ✅ Sheet Search / Filter  
 > ✅ Select All / Select None  
-> ✅ User Dictionary Service Framework  
-> ⏳ Hunspell Spell Checking Engine  
-> ⏳ Acronym Management Window  
-> ⏳ Results Grid  
-> ⏳ Click-to-Locate Navigation
+> ✅ Australian Dictionary Integration  
+> ✅ Hunspell Spell Checking Engine  
+> ✅ Persistent User Dictionary  
+> ✅ Acronym Management Window  
+> ✅ Text Note Extraction  
+> ✅ Generic Annotation Extraction  
+> ✅ Error Metadata Tracking  
+> ✅ Results Grid  
+> ✅ Click-to-Locate Navigation  
+> ⏳ Suggested Corrections  
+> ⏳ Export Functionality  
+> ⏳ Batch Replacement Tools
 
 ---
 
@@ -132,82 +139,30 @@ for faster manual selection.
 
 ---
 
-### Revit 2024 Integration
+### Australian English Spell Checking
 
-Built using:
-
-```text
-Revit API 2024
-.NET Framework 4.8
-```
-
----
-
-### User Dictionary Service Framework
-
-The dictionary service has been implemented to support future custom terminology management.
-
-Future examples:
-
-```text
-MEP
-RHS
-SHS
-LVL
-FFL
-RL
-CHS
-UB
-UC
-```
-
-These entries will be excluded from spell-check results once added to the dictionary.
-
----
-
-# Planned Features
-
-## Spell Checking Engine
-
-Australian English spell checking using Hunspell.
-
-Dictionary files:
+The add-in uses Hunspell and Australian English dictionaries:
 
 ```text
 en_AU.aff
 en_AU.dic
 ```
 
----
-
-## Acronym Management Window
-
-Before reporting spelling issues, users will be able to identify valid acronyms and add them to a persistent dictionary.
-
-Example:
-
-```text
-Unknown Words Found
-
-☑ MEP
-☑ SHS
-☐ Bracng
-☐ Conncetion
-```
-
-Selected entries will be added to the user dictionary.
+Words are validated against Australian spelling conventions before being reported as potential errors.
 
 ---
 
-## Persistent Dictionary
+### Persistent User Dictionary
 
-Stores user-defined words in:
+The add-in supports a persistent custom dictionary stored locally for each user.
+
+Location:
 
 ```text
 %APPDATA%\RevitSpellChecker\
 ```
 
-Example:
+Example dictionary:
 
 ```json
 [
@@ -215,100 +170,176 @@ Example:
   "RHS",
   "SHS",
   "LVL",
-  "FFL"
+  "FFL",
+  "RL"
 ]
 ```
 
-Dictionary persists between:
+Dictionary entries persist between:
 
 - Revit sessions
 - Project changes
-- Computer restarts
+- Windows restarts
 
 ---
 
-## Text Extraction
+### Acronym Management Window
 
-The spell checker will eventually scan:
+Before displaying results, users can review unknown words and add valid industry terminology to the custom dictionary.
+
+Example:
+
+```text
+☑ RHS
+☑ SHS
+☑ CHS
+☑ FFL
+☑ RL
+☑ UC
+☑ UB
+```
+
+Selected acronyms are permanently stored and excluded from future checks.
+
+---
+
+### Text Extraction
+
+The spell checker currently scans:
 
 ```text
 Text Notes
 
-View Titles
-
-Sheet Titles
-
 Generic Annotations
-
-Tags
-
-Callouts
-
-Section References
-
-Keynotes
-
-Dimension Prefix Text
-
-Dimension Suffix Text
 ```
+
+from all selected sheets and placed views.
 
 ---
 
-## Results Grid
+### Metadata Tracking
 
-Will display:
+Every identified spelling error stores:
 
 ```text
-Misspelled Word
-
-Suggested Correction
-
+Word
+Context
 Sheet Number
-
 Sheet Name
-
 View Name
+ElementId
+ViewId
+SheetId
+```
 
+This metadata enables navigation directly to the source annotation.
+
+---
+
+### Results Grid
+
+Spelling errors are displayed in a dedicated results window.
+
+Displayed information:
+
+```text
+Word
+Sheet Number
+Sheet Name
+View Name
 Context
 ```
 
 Example:
 
 ```text
-Bracng
-
-Bracing
-
-S101
-
-Structural General Arrangement
-
-Level 01
+Word: BRACNG
+Sheet: S101
+View: Steel Framing Plan
+Context: FOUNDATION BRACNG REQUIRED
 ```
 
 ---
 
-## Click-to-Locate
+### Click-to-Locate Navigation
 
-Double-clicking a result will:
+Users can double-click a result to:
 
-- Open the corresponding view
-- Zoom to the source element
-- Highlight the annotation
-- Focus the view around the misspelled item
+- Open the source view
+- Select the source element
+- Zoom to the annotation
+- Focus on the issue location
 
 Example:
 
 ```text
-Bracng → S101 → Structural General Arrangement
+BRACNG
+     ↓
+Open View
+     ↓
+Zoom To Annotation
+     ↓
+Select Element
 ```
+
+---
+
+# Development Status
+
+**Current Phase:** Phase 7
+
+### Completed Milestones
+
+#### Phase 1
+
+- Ribbon Integration
+- Revit Startup Loading
+- Command Registration
+
+#### Phase 2
+
+- Sheet Selection Window
+- All Sheets Selection
+- Manual Sheet Selection
+
+#### Phase 3
+
+- Sheet Set Support
+- Sheet Search
+- Select All / Select None
+- Dictionary Framework
+
+#### Phase 4
+
+- Hunspell Integration
+- Australian Dictionary Support
+- Basic Spell Checking
+
+#### Phase 5
+
+- Text Note Extraction
+- Generic Annotation Extraction
+- Metadata Tracking
+- Error Collection
+
+#### Phase 6
+
+- Acronym Review Window
+- Persistent Dictionary Updates
+- Ignore Workflow
+
+#### Phase 7
+
+- Results Grid
+- Error Display
+- Navigation Service
+- Click-to-Locate Functionality
 
 ---
 
 # Project Structure
 
-Current Phase 3 solution structure:
+Current Phase 7 solution structure:
 
 ```text
 RevitSpellChecker
@@ -322,19 +353,32 @@ RevitSpellChecker
 │   └── SpellCheckCommand.cs
 │
 ├── Services
+│   ├── DictionaryService.cs
+│   ├── NavigationService.cs
 │   ├── SheetCollectorService.cs
 │   ├── SheetSetService.cs
-│   └── DictionaryService.cs
+│   ├── SpellCheckerService.cs
+│   └── TextExtractionService.cs
 │
 ├── Models
+│   ├── AcronymCandidate.cs
+│   ├── ExtractedTextItem.cs
 │   ├── SheetSelectionModel.cs
-│   └── SheetSetModel.cs
+│   ├── SheetSetModel.cs
+│   └── SpellingError.cs
 │
 ├── UI
+│   ├── AcronymWindow.xaml
+│   ├── AcronymWindow.xaml.cs
+│   ├── ResultsWindow.xaml
+│   ├── ResultsWindow.xaml.cs
 │   ├── SheetSelectionWindow.xaml
 │   └── SheetSelectionWindow.xaml.cs
 │
 ├── Resources
+│   └── Dictionaries
+│       ├── en_AU.aff
+│       └── en_AU.dic
 │
 ├── App.cs
 │
@@ -346,21 +390,6 @@ RevitSpellChecker
 
 # Deployment Structure
 
-Files deployed to Revit:
-
-```text
-C:\ProgramData\Autodesk\Revit\Addins\2024\
-│
-├── RevitSpellChecker.addin
-│
-└── RevitSpellChecker\
-    └── RevitSpellChecker.dll
-```
-
----
-
-# Future Deployment Structure
-
 ```text
 C:\ProgramData\Autodesk\Revit\Addins\2024\
 │
@@ -369,23 +398,15 @@ C:\ProgramData\Autodesk\Revit\Addins\2024\
 └── RevitSpellChecker\
     ├── RevitSpellChecker.dll
     │
-    ├── Dictionaries\
-    │   ├── en_AU.aff
-    │   └── en_AU.dic
-    │
-    ├── Resources\
-    │   └── spellcheck32.png
-    │
-    └── Dependencies\
-        ├── Newtonsoft.Json.dll
-        └── WeCantSpell.Hunspell.dll
+    └── Resources
+        └── Dictionaries
+            ├── en_AU.aff
+            └── en_AU.dic
 ```
 
 ---
 
 # User Dictionary Location
-
-Custom dictionary entries are planned to be stored in:
 
 ```text
 %APPDATA%\RevitSpellChecker\
@@ -401,18 +422,6 @@ Contents:
 
 ```text
 UserDictionary.json
-```
-
-Example:
-
-```json
-[
-  "MEP",
-  "RHS",
-  "SHS",
-  "LVL",
-  "FFL"
-]
 ```
 
 ---
@@ -452,12 +461,16 @@ bin\Release\RevitSpellChecker.dll
 
 ---
 
-## 3. Copy the DLL
+## 3. Deploy Files
 
 Copy:
 
 ```text
 RevitSpellChecker.dll
+
+Resources\Dictionaries\en_AU.aff
+
+Resources\Dictionaries\en_AU.dic
 ```
 
 to:
@@ -465,6 +478,8 @@ to:
 ```text
 C:\ProgramData\Autodesk\Revit\Addins\2024\RevitSpellChecker\
 ```
+
+maintaining folder structure.
 
 ---
 
@@ -482,33 +497,10 @@ inside:
 C:\ProgramData\Autodesk\Revit\Addins\2024\
 ```
 
-Contents:
+and point it to:
 
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<RevitAddIns>
-
-  <AddIn Type="Application">
-
-    <Name>Sheet Spell Checker</Name>
-
-    <Assembly>
-      C:\ProgramData\Autodesk\Revit\Addins\2024\RevitSpellChecker\RevitSpellChecker.dll
-    </Assembly>
-
-    <AddInId>
-      7B420A4F-3590-4D42-A6C8-B97F2B11AF20
-    </AddInId>
-
-    <FullClassName>
-      RevitSpellChecker.App
-    </FullClassName>
-
-    <VendorId>RN</VendorId>
-
-  </AddIn>
-
-</RevitAddIns>
+```text
+C:\ProgramData\Autodesk\Revit\Addins\2024\RevitSpellChecker\RevitSpellChecker.dll
 ```
 
 ---
@@ -531,7 +523,54 @@ Click:
 Sheet Spell Check
 ```
 
-to launch the Sheet Selection Window.
+to launch the workflow.
+
+---
+
+# Current Workflow
+
+```text
+Open Revit
+        ↓
+
+QA Tools
+        ↓
+
+Sheet Spell Check
+        ↓
+
+Sheet Selection Window
+        ↓
+
+Select Sheets
+        ↓
+
+Extract Text
+        ↓
+
+Spell Check
+        ↓
+
+Acronym Review
+        ↓
+
+Update Dictionary
+        ↓
+
+Filter Approved Terms
+        ↓
+
+Results Grid
+        ↓
+
+Double Click Result
+        ↓
+
+Open View
+        ↓
+
+Zoom To Element
+```
 
 ---
 
@@ -551,18 +590,17 @@ Visual Studio 2022
 
 ## Revit References
 
-Add references from:
-
-```text
-C:\Program Files\Autodesk\Revit 2024\
-```
-
-Required DLLs:
+Required:
 
 ```text
 RevitAPI.dll
-
 RevitAPIUI.dll
+```
+
+From:
+
+```text
+C:\Program Files\Autodesk\Revit 2024\
 ```
 
 Set:
@@ -577,15 +615,10 @@ for both references.
 
 ## WPF References
 
-Required assemblies:
-
 ```text
 PresentationCore
-
 PresentationFramework
-
 WindowsBase
-
 System.Xaml
 ```
 
@@ -593,143 +626,50 @@ System.Xaml
 
 ## NuGet Packages
 
-Current:
-
 ```text
 Newtonsoft.Json
-```
 
-Planned:
-
-```text
 WeCantSpell.Hunspell
 ```
 
 ---
 
-# Visual Studio Setup
+# Known Limitations
 
-## Create Project
+Current limitations:
 
-Create:
-
-```text
-Class Library (.NET Framework)
-```
-
-Target:
-
-```text
-.NET Framework 4.8
-```
-
----
-
-## Create Project Folders
-
-```text
-Ribbon
-
-Commands
-
-Services
-
-Models
-
-UI
-
-Resources
-```
-
----
-
-## Remove Default Class
-
-Delete:
-
-```text
-Class1.cs
-```
-
-and replace it with the project files listed above.
-
----
-
-# Current Workflow
-
-```text
-Open Revit
-        ↓
-QA Tools Tab
-        ↓
-Sheet Spell Check
-        ↓
-Sheet Selection Window
-        ↓
-
-Choose:
-
-  • All Sheets
-  • Sheet Set
-  • Manual Selection
-
-        ↓
-
-Optional Search
-
-        ↓
-
-Select Sheets
-
-        ↓
-
-OK
-
-        ↓
-
-Selected Sheet Count Displayed
-```
+- Only Text Notes and Generic Annotations are scanned.
+- Suggested corrections are not yet displayed.
+- Tags are not yet scanned.
+- Keynotes are not yet scanned.
+- View Titles are not yet scanned.
+- Sheet Titles are not yet scanned.
+- Batch correction tools are not yet available.
+- Export functionality has not yet been implemented.
 
 ---
 
 # Roadmap
 
-## Phase 4
-
-- Hunspell Integration
-- Australian English Dictionary
-- Dictionary Loading
-- Dictionary Validation
-- User Dictionary Integration
-
-## Phase 5
-
-- Text Extraction Engine
-- Text Note Scanning
-- Generic Annotation Scanning
-- Tag Scanning
-- View Title Scanning
-- Sheet Title Scanning
-
-## Phase 6
-
-- Acronym Management Window
-- Ignore List Management
-- Dictionary Editing
-
-## Phase 7
-
-- Results Grid
-- Suggested Corrections
-- Click-to-Locate Navigation
-
 ## Phase 8
 
-- Excel Export
-- CSV Export
-- PDF Reports
+- Suggested Corrections
+- Hunspell Suggestions
+- Export to Excel
+- Export to CSV
+- Export to PDF
 - Batch Replace Functionality
 - Project-Specific Dictionaries
+
+## Future Enhancements
+
+- Tag Extraction
+- Keynote Extraction
+- View Title Scanning
+- Sheet Title Scanning
+- Severity Classification
+- Corporate Dictionary Support
+- Multi-Language Dictionaries
 
 ---
 
@@ -749,25 +689,23 @@ contains:
 RevitSpellChecker.addin
 ```
 
-and that the path inside the manifest points to the correct DLL.
+and that the manifest points to the correct DLL.
 
 ---
 
-## "Assembly Does Not Exist"
+## Dictionary Files Not Found
 
-Check:
-
-```text
-C:\ProgramData\Autodesk\Revit\Addins\2024\RevitSpellChecker\
-```
-
-contains:
+Verify:
 
 ```text
-RevitSpellChecker.dll
+RevitSpellChecker\
+└── Resources
+    └── Dictionaries
+        ├── en_AU.aff
+        └── en_AU.dic
 ```
 
-and that the `.addin` file points to that exact location.
+exists beside the deployed DLL.
 
 ---
 
@@ -777,13 +715,13 @@ Ensure references have been added:
 
 ```text
 RevitAPI.dll
-
 RevitAPIUI.dll
 ```
 
 and that the project targets:
 
 ```text
+x64
 .NET Framework 4.8
 ```
 
